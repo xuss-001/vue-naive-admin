@@ -34,7 +34,23 @@ export function createPermissionGuard(router) {
     if (!userStore.userInfo) {
       try {
         const [user, permissions] = await Promise.all([getUserInfo(), getPermissions()])
-        userStore.setUser(user)
+        if (!user) {
+          window.$message?.warning?.('用户信息获取失败，部分功能可能不可用')
+          userStore.setUser({
+            id: undefined,
+            username: undefined,
+            avatar: undefined,
+            nickName: undefined,
+            gender: undefined,
+            address: undefined,
+            email: undefined,
+            roles: [],
+            currentRole: {},
+          })
+        }
+        else {
+          userStore.setUser(user)
+        }
         permissionStore.setPermissions(permissions)
         const routeComponents = import.meta.glob('@/views/**/*.vue')
         permissionStore.accessRoutes.forEach((route) => {
@@ -45,6 +61,13 @@ export function createPermissionGuard(router) {
       }
       catch (error) {
         console.error('Permission guard error while loading user info and permissions:', error)
+        const authStore = useAuthStore()
+        if ([401, 11007, 11008].includes(error?.code)) {
+          authStore.resetLoginState()
+          window.$message?.error?.('登录已过期，请重新登录')
+          return { path: '/login', query: { redirect: to.fullPath } }
+        }
+        window.$message?.error?.(error?.message || '获取用户信息失败，请刷新重试')
         return true
       }
     }
