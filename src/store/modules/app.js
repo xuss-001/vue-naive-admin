@@ -34,6 +34,7 @@ export const useAppStore = defineStore('app', {
     },
     setPrimaryColor(color) {
       this.primaryColor = color
+      this.setThemeColor(color)
     },
     setThemeColor(color = this.primaryColor, isDark = this.isDark) {
       const colors = generate(color, {
