@@ -78,7 +78,7 @@ export function useCrud({ name, initForm = {}, doCreate, doDelete, doUpdate, ref
       const data = await action.api()
       action.cb()
       okLoading.value = false
-      data && refresh(data)
+      refresh(data)
     }
     catch (error) {
       console.error(error)
