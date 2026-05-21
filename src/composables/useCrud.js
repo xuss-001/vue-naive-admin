@@ -78,7 +78,7 @@ export function useCrud({ name, initForm = {}, doCreate, doDelete, doUpdate, ref
       const data = await action.api()
       action.cb()
       okLoading.value = false
-      refresh(data)
+      refresh(undefined, false)
     }
     catch (error) {
       console.error(error)
@@ -102,7 +102,7 @@ export function useCrud({ name, initForm = {}, doCreate, doDelete, doUpdate, ref
           const data = await doDelete(id)
           $message.success('删除成功')
           d.loading = false
-          refresh(data, true)
+          refresh(undefined, true)
         }
         catch (error) {
           console.error(error)
