@@ -32,15 +32,21 @@ export function createPermissionGuard(router) {
     const userStore = useUserStore()
     const permissionStore = usePermissionStore()
     if (!userStore.userInfo) {
-      const [user, permissions] = await Promise.all([getUserInfo(), getPermissions()])
-      userStore.setUser(user)
-      permissionStore.setPermissions(permissions)
-      const routeComponents = import.meta.glob('@/views/**/*.vue')
-      permissionStore.accessRoutes.forEach((route) => {
-        route.component = routeComponents[route.component] || undefined
-        !router.hasRoute(route.name) && router.addRoute(route)
-      })
-      return { ...to, replace: true }
+      try {
+        const [user, permissions] = await Promise.all([getUserInfo(), getPermissions()])
+        userStore.setUser(user)
+        permissionStore.setPermissions(permissions)
+        const routeComponents = import.meta.glob('@/views/**/*.vue')
+        permissionStore.accessRoutes.forEach((route) => {
+          route.component = routeComponents[route.component] || undefined
+          !router.hasRoute(route.name) && router.addRoute(route)
+        })
+        return { ...to, replace: true }
+      }
+      catch (error) {
+        console.error('Permission guard error while loading user info and permissions:', error)
+        return true
+      }
     }
 
     const routes = router.getRoutes()
