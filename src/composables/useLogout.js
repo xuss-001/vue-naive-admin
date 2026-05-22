@@ -12,7 +12,7 @@ import { useAuthStore } from '@/store'
 export function useLogout() {
   const authStore = useAuthStore()
 
-  async function logout() {
+  async function logout(message = '已退出登录') {
     try {
       await api.logout()
     }
@@ -20,7 +20,7 @@ export function useLogout() {
       console.error(error)
     }
     authStore.logout()
-    $message.success('已退出登录')
+    $message.success(message)
   }
 
   return {

@@ -24,7 +24,12 @@
 
     <template #footer>
       <div class="flex">
-        <n-button class="flex-1" size="large" @click="logout()">
+        <n-button
+          :loading="logoutLoading"
+          class="flex-1"
+          size="large"
+          @click="logout()"
+        >
           退出登录
         </n-button>
         <n-button
@@ -32,7 +37,7 @@
           class="ml-20 flex-1"
           type="primary"
           size="large"
-          :disabled="userStore.currentRole?.code === roleCode"
+          :disabled="userStore.currentRole?.code === roleCode || logoutLoading"
           @click="setCurrentRole"
         >
           确认
@@ -56,6 +61,7 @@ const roles = ref(userStore.roles || [])
 const roleCode = ref(userStore.currentRole?.code ?? roles.value[0]?.code ?? '')
 
 const [modalRef, okLoading] = useModal()
+const logoutLoading = ref(false)
 function open(options) {
   modalRef.value?.open({
     ...options,
@@ -79,8 +85,14 @@ async function setCurrentRole() {
 }
 
 async function logout() {
-  modalRef.value?.close()
-  await doLogout()
+  try {
+    logoutLoading.value = true
+    await doLogout()
+    modalRef.value?.close()
+  }
+  finally {
+    logoutLoading.value = false
+  }
 }
 
 defineExpose({
