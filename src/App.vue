@@ -62,4 +62,8 @@ const keepAliveNames = computed(() => {
 watchEffect(() => {
   appStore.setThemeColor(appStore.primaryColor, appStore.isDark)
 })
+
+onMounted(() => {
+  appStore.setThemeColor(appStore.primaryColor, appStore.isDark)
+})
 </script>
