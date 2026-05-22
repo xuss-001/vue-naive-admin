@@ -21,14 +21,14 @@
 </template>
 
 <script setup>
-import api from '@/api'
 import { RoleSelect } from '@/layouts/components'
-import { useAuthStore, usePermissionStore, useUserStore } from '@/store'
+import { useLogout } from '@/composables'
+import { usePermissionStore, useUserStore } from '@/store'
 
 const router = useRouter()
 const userStore = useUserStore()
-const authStore = useAuthStore()
 const permissionStore = usePermissionStore()
+const { logout } = useLogout()
 
 const options = reactive([
   {
@@ -69,14 +69,7 @@ function handleSelect(key) {
         type: 'info',
         content: '确认退出？',
         async confirm() {
-          try {
-            await api.logout()
-          }
-          catch (error) {
-            console.error(error)
-          }
-          authStore.logout()
-          $message.success('已退出登录')
+          await logout()
         },
       })
       break

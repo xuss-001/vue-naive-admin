@@ -45,11 +45,12 @@
 <script setup>
 import api from '@/api'
 import { MeModal } from '@/components'
-import { useModal } from '@/composables'
+import { useLogout, useModal } from '@/composables'
 import { useAuthStore, useUserStore } from '@/store'
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
+const { logout: doLogout } = useLogout()
 
 const roles = ref(userStore.roles || [])
 const roleCode = ref(userStore.currentRole?.code ?? roles.value[0]?.code ?? '')
@@ -78,10 +79,8 @@ async function setCurrentRole() {
 }
 
 async function logout() {
-  await api.logout()
-  authStore.logout()
   modalRef.value?.close()
-  $message.success('已退出登录')
+  await doLogout()
 }
 
 defineExpose({
