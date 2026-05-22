@@ -79,12 +79,12 @@ const options = computed(() => [
   },
 ])
 
-const route = useRoute()
 const actionMap = new Map([
   [
     'reload',
     () => {
-      tabStore.reloadTab(route.fullPath, route.meta?.keepAlive)
+      const tab = tabStore.tabs.find(item => item.path === props.currentPath)
+      tabStore.reloadTab(props.currentPath, tab?.keepAlive)
     },
   ],
   [
